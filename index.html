@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Rompecabezas 💕</title>
+    <link rel="stylesheet" href="style.css" />
+    <link
+      rel="icon"
+      href="https://upload.wikimedia.org/wikipedia/commons/thumb/f/f1/Heart_coraz%C3%B3n.svg/250px-Heart_coraz%C3%B3n.svg.png"
+    />
+  </head>
+  <body>
+    <header class="header">
+      <h1>Rompecabezas actualizado más dificil! 💖</h1>
+    </header>
+
+    <h1>💖 Rompecabezas 1 💖</h1>
+    <div class="puzzle" id="puzzle1"></div>
+
+    <h1>💖 Rompecabezas 2 💖</h1>
+    <div class="puzzle locked" id="puzzle2"></div>
+
+    <h1>💖 Rompecabezas 3 💖</h1>
+    <div class="puzzle locked" id="puzzle3"></div>
+
+    <h1>💖 Rompecabezas 4 💖</h1>
+    <div class="puzzle locked" id="puzzle4"></div>
+
+    <div class="checkModal" id="checkModal1">
+      <div class="checkBox">
+        <div class="check">✔️</div>
+        <div class="mensaje">
+          ¡Mortito, completaste el primer rompecabezas YEIII! 💕
+        </div>
+        <button class="cerrarBtn" onclick="cerrarModal('checkModal1')">
+          Cerrar
+        </button>
+      </div>
+    </div>
+
+    <div class="checkModal" id="checkModal2">
+      <div class="checkBox">
+        <div class="check">✔️</div>
+        <div class="mensaje">¡Completaste el segundo YEII! 💖</div>
+        <button class="cerrarBtn" onclick="cerrarModal('checkModal2')">
+          Cerrar
+        </button>
+      </div>
+    </div>
+
+    <div class="checkModal" id="checkModal3">
+      <div class="checkBox">
+        <div class="check">✔️</div>
+        <div class="mensaje">
+          ¡Yeii el terceroo jsjsnjnjnds! 🌟 <br />
+          <img class="xd" src="muaja.png" alt="muaja" />
+        </div>
+        <button class="cerrarBtn" onclick="cerrarModal('checkModal3')">
+          Cerrar
+        </button>
+      </div>
+    </div>
+
+    <div class="checkModal" id="checkModal4">
+      <div class="checkBox">
+        <div class="check">✔️</div>
+        <div class="mensaje">¡WOW, terminaste todo cielito! 💖 Muy bien</div>
+        <button class="cerrarBtn" onclick="cerrarModal('checkModal4')">
+          Cerrar
+        </button>
+      </div>
+    </div>
+
+    <script>
+      function crearPuzzle(
+        idPuzzle,
+        idModal,
+        imgSrc,
+        filas = 3,
+        columnas = 3,
+        desbloquearId = null
+      ) {
+        const puzzle = document.getElementById(idPuzzle);
+        const modal = document.getElementById(idModal);
+        const img = new Image();
+        img.src = imgSrc;
+
+        img.onload = () => {
+          const size = Math.min(window.innerWidth * 0.9, 400);
+          puzzle.style.width = size + "px";
+          puzzle.style.height = size + "px";
+          puzzle.style.gridTemplateColumns = `repeat(${columnas}, ${
+            size / columnas
+          }px)`;
+          puzzle.style.gridTemplateRows = `repeat(${filas}, ${size / filas}px)`;
+
+          let positions = [];
+          for (let row = 0; row < filas; row++) {
+            for (let col = 0; col < columnas; col++) {
+              positions.push({ row, col });
+            }
+          }
+
+          const shuffled = [...positions].sort(() => Math.random() - 0.5);
+
+          shuffled.forEach((pos, index) => {
+            const piece = document.createElement("div");
+            piece.classList.add("piece");
+            piece.style.width = `${size / columnas}px`;
+            piece.style.height = `${size / filas}px`;
+            piece.style.backgroundImage = `url(${imgSrc})`;
+            piece.style.backgroundSize = `${size}px ${size}px`;
+            piece.style.backgroundPosition = `-${
+              pos.col * (size / columnas)
+            }px -${pos.row * (size / filas)}px`;
+
+            piece.dataset.correctRow = positions[index].row;
+            piece.dataset.correctCol = positions[index].col;
+            piece.dataset.currentRow = pos.row;
+            piece.dataset.currentCol = pos.col;
+
+            piece.setAttribute("draggable", true);
+            puzzle.appendChild(piece);
+          });
+
+          let dragSrcEl = null;
+
+          function handleDragStart(e) {
+            dragSrcEl = this;
+            this.classList.add("dragging");
+            e.dataTransfer.effectAllowed = "move";
+          }
+
+          function handleDragEnd() {
+            this.classList.remove("dragging");
+          }
+
+          function handleDragOver(e) {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = "move";
+          }
+
+          function handleDrop(e) {
+            e.stopPropagation();
+            if (dragSrcEl !== this) {
+              const tempBg = dragSrcEl.style.backgroundPosition;
+              dragSrcEl.style.backgroundPosition =
+                this.style.backgroundPosition;
+              this.style.backgroundPosition = tempBg;
+
+              const tempRow = dragSrcEl.dataset.currentRow;
+              const tempCol = dragSrcEl.dataset.currentCol;
+              dragSrcEl.dataset.currentRow = this.dataset.currentRow;
+              dragSrcEl.dataset.currentCol = this.dataset.currentCol;
+              this.dataset.currentRow = tempRow;
+              this.dataset.currentCol = tempCol;
+            }
+            checkWin();
+          }
+
+          function checkWin() {
+            const pieces = puzzle.querySelectorAll(".piece");
+            let win = true;
+            pieces.forEach((piece) => {
+              if (
+                piece.dataset.correctRow !== piece.dataset.currentRow ||
+                piece.dataset.correctCol !== piece.dataset.currentCol
+              ) {
+                win = false;
+              }
+            });
+
+            if (win) {
+              setTimeout(() => {
+                modal.classList.add("active");
+                if (desbloquearId) {
+                  document
+                    .getElementById(desbloquearId)
+                    .classList.remove("locked");
+                  document
+                    .getElementById(desbloquearId)
+                    .scrollIntoView({ behavior: "smooth" });
+                }
+              }, 300);
+            }
+          }
+
+          puzzle.querySelectorAll(".piece").forEach((piece) => {
+            piece.addEventListener("dragstart", handleDragStart);
+            piece.addEventListener("dragend", handleDragEnd);
+            piece.addEventListener("dragover", handleDragOver);
+            piece.addEventListener("drop", handleDrop);
+          });
+        };
+      }
+
+      function cerrarModal(idModal) {
+        document.getElementById(idModal).classList.remove("active");
+      }
+
+      document.querySelectorAll(".checkModal").forEach((modal) => {
+        modal.addEventListener("click", (e) => {
+          if (e.target === modal) modal.classList.remove("active");
+        });
+      });
+
+      crearPuzzle("puzzle1", "checkModal1", "foto1.png", 6, 6, "puzzle2");
+      crearPuzzle("puzzle2", "checkModal2", "foto2.png", 6, 6, "puzzle3");
+      crearPuzzle("puzzle3", "checkModal3", "foto3.png", 6, 6, "puzzle4");
+      crearPuzzle("puzzle4", "checkModal4", "foto4.png", 6, 6);
+    </script>
+  </body>
+</html>
